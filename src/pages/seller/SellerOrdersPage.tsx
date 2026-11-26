@@ -62,7 +62,10 @@ const SellerOrdersPage: React.FC = () => {
     setIsLoading(true);
     api
       .get<{ orders: SellerOrder[] }>('/orders/seller/incoming')
-      .then((res) => setOrders(res.data.orders))
+      .then((res) => {
+        const data = res.data.orders ?? (res.data as any).data ?? res.data;
+        setOrders(Array.isArray(data) ? data : []);
+      })
       .catch(() => setError('Failed to load orders.'))
       .finally(() => setIsLoading(false));
   };

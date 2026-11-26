@@ -79,8 +79,11 @@ const ChatPage: React.FC = () => {
   const fetchMessages = useCallback(() => {
     if (!orderId) return;
     api
-      .get<{ messages: ChatMessage[] }>(`/chat/${orderId}`)
-      .then((res) => setMessages(res.data.messages))
+      .get<any>(`/chat/${orderId}`)
+      .then((res) => {
+        const msgs = res.data.messages ?? res.data.data ?? res.data;
+        setMessages(Array.isArray(msgs) ? msgs : []);
+      })
       .catch(() => {});
   }, [orderId]);
 
@@ -91,9 +94,10 @@ const ChatPage: React.FC = () => {
     if (!orderId) return;
 
     // Establish WebSocket connection
+    const token = localStorage.getItem('unitrade_auth_token');
     const socket = io(SOCKET_URL, {
-      transports: ['websocket', 'polling'],
-      withCredentials: true,
+      transports: ['polling', 'websocket'],
+      auth: token ? { token } : undefined,
     });
     socketRef.current = socket;
 
@@ -122,12 +126,13 @@ const ChatPage: React.FC = () => {
 
     setIsSending(true);
     try {
-      const res = await api.post<{ message: ChatMessage }>(`/chat/${orderId}`, { message: text });
+      const res = await api.post<any>(`/chat/${orderId}`, { message: text });
       setNewMessage('');
-      if (res.data?.message) {
+      const sent = res.data?.message ?? res.data?.data ?? res.data;
+      if (sent) {
         setMessages((prev) => {
-          if (prev.some((m) => m.id === res.data.message.id)) return prev;
-          return [...prev, res.data.message];
+          if (prev.some((m) => m.id === sent.id)) return prev;
+          return [...prev, sent];
         });
       }
     } catch {

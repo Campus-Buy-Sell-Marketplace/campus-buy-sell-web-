@@ -59,8 +59,11 @@ const OrdersPage: React.FC = () => {
 
   useEffect(() => {
     api
-      .get<{ orders: Order[] }>('/orders')
-      .then((res) => setOrders(res.data.orders))
+      .get<any>('/orders')
+      .then((res) => {
+        const data = res.data.orders ?? res.data.data ?? res.data;
+        setOrders(Array.isArray(data) ? data : []);
+      })
       .catch(() => setError('Failed to load orders.'))
       .finally(() => setIsLoading(false));
   }, []);
@@ -104,7 +107,8 @@ const OrdersPage: React.FC = () => {
               razorpaySignature: response.razorpay_signature,
             });
             const refreshed = await api.get<{ orders: Order[] }>('/orders');
-            setOrders(refreshed.data.orders);
+            const refreshedData = refreshed.data.orders ?? (refreshed.data as any).data ?? refreshed.data;
+            setOrders(Array.isArray(refreshedData) ? refreshedData : []);
           } catch (vErr: any) {
             setError(vErr?.response?.data?.message || 'Payment verification failed.');
           } finally {
