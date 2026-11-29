@@ -87,6 +87,9 @@ const LoginPage: React.FC = () => {
     const errs: FieldErrors = {};
     if (!email.trim()) errs.email = 'Email is required.';
     if (!password)     errs.password = 'Password is required.';
+    if (email.trim() && !email.trim().toLowerCase().endsWith('@medhaviskillsuniversity.edu.in')) {
+      errs.email = 'Only @medhaviskillsuniversity.edu.in email addresses are allowed.';
+    }
     setFieldErrors(errs);
     if (errs.email || errs.password) return;
 
@@ -108,6 +111,9 @@ const LoginPage: React.FC = () => {
     const errs: FieldErrors = {};
     if (!name.trim())  errs.name = 'Name is required.';
     if (!email.trim()) errs.email = 'Email is required.';
+    if (email.trim() && !email.trim().toLowerCase().endsWith('@medhaviskillsuniversity.edu.in')) {
+      errs.email = 'Only @medhaviskillsuniversity.edu.in email addresses are allowed.';
+    }
     if (password.length < 6) errs.password = 'Password must be at least 6 characters.';
     if (password !== confirm) errs.confirm = 'Passwords do not match.';
     setFieldErrors(errs);
