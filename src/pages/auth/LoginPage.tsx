@@ -87,9 +87,6 @@ const LoginPage: React.FC = () => {
     const errs: FieldErrors = {};
     if (!email.trim()) errs.email = 'Email is required.';
     if (!password)     errs.password = 'Password is required.';
-    if (email.trim() && !email.trim().toLowerCase().endsWith('@medhaviskillsuniversity.edu.in')) {
-      errs.email = 'Only @medhaviskillsuniversity.edu.in email addresses are allowed.';
-    }
     setFieldErrors(errs);
     if (errs.email || errs.password) return;
 
