@@ -58,10 +58,11 @@ const LoginPage: React.FC = () => {
   // ── Redirect destination after auth ──────────────────────────────────────
   const from = (location.state as { from?: Location })?.from?.pathname;
 
-  const getDefaultRedirect = useCallback((): string => {
+  const getDefaultRedirect = useCallback((targetRole?: string | null): string => {
+    const effectiveRole = targetRole ?? role;
     if (from && from !== '/login') return from;
-    if (role === 'SUPER_ADMIN') return '/super-admin/dashboard';
-    if (role === 'ADMIN')       return '/admin/dashboard';
+    if (effectiveRole === 'SUPER_ADMIN') return '/super-admin/dashboard';
+    if (effectiveRole === 'ADMIN')       return '/admin/dashboard';
     return '/home';
   }, [from, role]);
 
@@ -92,8 +93,8 @@ const LoginPage: React.FC = () => {
 
     setSubmitting(true);
     try {
-      await login(email.trim(), password);
-      navigate(getDefaultRedirect(), { replace: true });
+      const loggedInUser = await login(email.trim(), password);
+      navigate(getDefaultRedirect(loggedInUser.role), { replace: true });
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Login failed. Please check your credentials.');
     } finally {
@@ -118,8 +119,8 @@ const LoginPage: React.FC = () => {
 
     setSubmitting(true);
     try {
-      await register(name.trim(), email.trim(), password);
-      navigate(getDefaultRedirect(), { replace: true });
+      const newUser = await register(name.trim(), email.trim(), password);
+      navigate(getDefaultRedirect(newUser.role), { replace: true });
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Registration failed. Please try again.');
     } finally {
@@ -133,8 +134,8 @@ const LoginPage: React.FC = () => {
     setSubmitting(true);
     setError('');
     try {
-      await googleLogin(res.credential);
-      navigate(getDefaultRedirect(), { replace: true });
+      const loggedInUser = await googleLogin(res.credential);
+      navigate(getDefaultRedirect(loggedInUser.role), { replace: true });
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Google login failed. Please try again.');
     } finally {

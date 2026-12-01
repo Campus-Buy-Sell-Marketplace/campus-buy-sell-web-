@@ -21,9 +21,9 @@ interface AuthContextValue {
   isLoading: boolean;
   role: UserRole | null;
   isSeller: boolean;
-  register: (name: string, email: string, password: string) => Promise<void>;
-  login: (email: string, password: string) => Promise<void>;
-  googleLogin: (googleIdToken: string) => Promise<void>;
+  register: (name: string, email: string, password: string) => Promise<User>;
+  login: (email: string, password: string) => Promise<User>;
+  googleLogin: (googleIdToken: string) => Promise<User>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -56,18 +56,21 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const register = useCallback(async (name: string, email: string, password: string) => {
     const { user: newUser } = await authService.register(name, email, password);
     setUser(newUser);
+    return newUser;
   }, []);
 
   // ── Email + Password login ───────────────────────────────────────────────
   const login = useCallback(async (email: string, password: string) => {
     const { user: loggedInUser } = await authService.login(email, password);
     setUser(loggedInUser);
+    return loggedInUser;
   }, []);
 
   // ── Google login ─────────────────────────────────────────────────────────
   const googleLogin = useCallback(async (googleIdToken: string) => {
     const { user: loggedInUser } = await authService.googleLogin(googleIdToken);
     setUser(loggedInUser);
+    return loggedInUser;
   }, []);
 
   // ── Logout ───────────────────────────────────────────────────────────────
