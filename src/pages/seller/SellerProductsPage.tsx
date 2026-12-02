@@ -76,7 +76,7 @@ const SellerProductsPage: React.FC = () => {
       setForm((prev) => ({ ...prev, image_url: url }));
       showToast('Image uploaded successfully.', 'success');
     } catch (err: any) {
-      showToast(err?.response?.data?.message || 'Failed to upload image.', 'error');
+      showToast(err?.response?.data?.message || err?.message || 'Failed to upload image.', 'error');
     } finally {
       setUploadingImage(false);
       e.target.value = '';
