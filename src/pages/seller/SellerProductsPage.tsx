@@ -79,6 +79,7 @@ const SellerProductsPage: React.FC = () => {
       showToast(err?.response?.data?.message || 'Failed to upload image.', 'error');
     } finally {
       setUploadingImage(false);
+      e.target.value = '';
     }
   };
 
